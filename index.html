@@ -166,6 +166,31 @@
       font-size: .85rem;
     }
 
+
+    /* Animated sprinkle effect */
+    .sprinkle-layer {
+      position: fixed; inset: 0; overflow: hidden;
+      pointer-events: none; z-index: 20;
+    }
+    .sprinkle {
+      position: absolute; top: -24px; left: var(--left);
+      width: var(--size); height: calc(var(--size) * 1.65);
+      border-radius: 3px; opacity: 0; background: var(--sprinkle-color);
+      animation: sprinkle-fall var(--duration) linear var(--delay) infinite;
+      will-change: transform, opacity;
+    }
+    .sprinkle.round { width: var(--size); height: var(--size); border-radius: 50%; }
+    @keyframes sprinkle-fall {
+      0% { transform: translate3d(0,-5vh,0) rotate(0deg); opacity: 0; }
+      10% { opacity: .85; }
+      85% { opacity: .8; }
+      100% { transform: translate3d(var(--drift),110vh,0) rotate(720deg); opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sprinkle { animation: none; display: none; }
+      .scroll-hint { animation: none; }
+    }
+
     @media (max-width: 600px) {
       .container { margin: 12px auto; border-radius: 20px; }
       .hero { min-height: 390px; padding-top: 55px; }
@@ -181,6 +206,7 @@
 </head>
 
 <body>
+  <div class="sprinkle-layer" id="sprinkleLayer" aria-hidden="true"></div>
   <main class="container">
     <!-- 1. WELCOME -->
     <header class="hero">
@@ -220,6 +246,8 @@
 
     const customer = {
       name: "Aisyah",
+      // Animated falling sprinkles: true = on, false = off
+      sprinkleEffect: true,
 
       intro: "Today is all about you. May your day be filled with smiles, laughter and lovely moments!",
 
@@ -289,6 +317,24 @@ May this new chapter bring you happiness, good health and countless beautiful me
       card.appendChild(caption);
       gallery.appendChild(card);
     });
+
+    // Animated sprinkles. Set customer.sprinkleEffect to false to disable.
+    if (customer.sprinkleEffect) {
+      const sprinkleLayer = document.getElementById("sprinkleLayer");
+      const sprinkleColors = ["#f28eae", "#ffd166", "#cdb4db", "#a8dadc", "#ffafcc", "#ffffff"];
+      for (let i = 0; i < 34; i++) {
+        const sprinkle = document.createElement("span");
+        sprinkle.className = "sprinkle" + (i % 3 === 0 ? " round" : "");
+        sprinkle.style.setProperty("--left", `${Math.random() * 100}%`);
+        sprinkle.style.setProperty("--size", `${5 + Math.random() * 6}px`);
+        sprinkle.style.setProperty("--duration", `${7 + Math.random() * 8}s`);
+        sprinkle.style.setProperty("--delay", `${-Math.random() * 14}s`);
+        sprinkle.style.setProperty("--drift", `${-65 + Math.random() * 130}px`);
+        sprinkle.style.setProperty("--sprinkle-color", sprinkleColors[Math.floor(Math.random() * sprinkleColors.length)]);
+        sprinkleLayer.appendChild(sprinkle);
+      }
+    }
+
   </script>
 </body>
 </html>
